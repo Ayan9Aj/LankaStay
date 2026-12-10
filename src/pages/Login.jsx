@@ -1,25 +1,25 @@
 import React, { useContext, useState } from "react";
 import { Mail, Lock } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
+import { Link } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
+import toast from "react-hot-toast";
 
 const Login = () => {
-  const [state, setState] = useState("login");
-  const navigate = useNavigate();
-  const { setUser } = useContext(AppContext);
+  const { setUser, navigate } = useContext(AppContext);
 
   const [formData, setFormData] = useState({
     email: "",
     password: "",
-  }); //useState is used to manage the state of the form data, which includes email, and password fields.
+  });
+
+  const [state] = useState("login");
 
   const onChangeHandler = (e) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value, //e.target.name is used to dynamically update the corresponding field in the formData state based on the input field's name attribute.
+      [e.target.name]: e.target.value,
     });
-  }; //onChangeHandler is a function that updates the formData state whenever an input field changes.
+  };
 
   const submitHandler = async (e) => {
     e.preventDefault();
@@ -27,7 +27,7 @@ const Login = () => {
     setUser(formData);
     toast.success("Login successful!");
     navigate("/");
-  }; //submitHandler is a function that handles the form submission, preventing the default behavior and logging the form data to the console.
+  };
 
   return (
     <div>
@@ -63,7 +63,7 @@ const Login = () => {
               name="name"
               placeholder="Name"
               className="border-none outline-none ring-0"
-              value={formData.name}
+              value={formData.name || ""}
               onChange={onChangeHandler}
               required
             />
@@ -71,7 +71,7 @@ const Login = () => {
         )}
         <div className="flex items-center w-full mt-4 bg-white border border-gray-300/80 h-12 rounded-full overflow-hidden pl-6 gap-2">
           <Mail className="w-4 h-4" />
-          <input //email input field for the login form, with a mail icon and styling.and use onChangeHandler to update the formData state when the user types in the email field.
+          <input
             type="email"
             name="email"
             placeholder="Email id"
@@ -83,7 +83,7 @@ const Login = () => {
         </div>
         <div className="flex items-center mt-4 w-full bg-white border border-gray-300/80 h-12 rounded-full overflow-hidden pl-6 gap-2">
           <Lock className="w-4 h-4" />
-          <input //password input field for the login form, with a lock icon and styling.and use onChangeHandler to update the formData state when the user types in the password field.
+          <input
             type="password"
             name="password"
             placeholder="Password"
@@ -99,9 +99,7 @@ const Login = () => {
         >
           Login
         </button>
-        <p //Link tag here is used to navigate to the signup page when the user clicks on the "Sign up" link.
-          className="text-gray-500 text-sm mt-3 mb-11"
-        >
+        <p className="text-gray-500 text-sm mt-3 mb-11">
           Don't have an account?{" "}
           <Link to="/signup" className="text-primary">
             Sign up

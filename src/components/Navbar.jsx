@@ -1,4 +1,5 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
+import { UserRound } from "lucide-react";
 import { assets } from "../assets/assets.js";
 import { Link } from "react-router-dom";
 import { AppContext } from "../context/AppContext.jsx";
@@ -16,24 +17,19 @@ const Navbar = () => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const logout = () => {
-    setUser(null);
-    toast.success("Logged out successfully");
+  const logout = async () => {
+    setUser(false);
+    setIsMenuOpen(false);
     navigate("/");
+    toast.success("Logged out successfully");
   };
 
   return (
     <nav className="fixed top-0 left-0 bg-[#FF6347] w-full flex items-center justify-between px-4 md:px-16 lg:px-24 xl:px-32 transition-all duration-500 z-50 py-4 md:py-6 text-white">
-      {/* Logo */}
-      <Link
-        to="/"
-        //This Link tag is used when clicking on the logo, it will navigate to the home page without reloading the page.
-        className="flex items-center gap-2"
-      >
+      <Link to="/" className="flex items-center gap-2">
         <img src={assets.logo} alt="Logo" className="h-9" />
       </Link>
 
-      {/* Desktop Nav */}
       <div className="hidden md:flex items-center gap-4 lg:gap-8">
         {navLinks.map((link, i) => (
           <Link
@@ -46,36 +42,35 @@ const Navbar = () => {
           </Link>
         ))}
 
-        <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer text-white transition-all">
+        <button
+          onClick={() => {
+            navigate("/owner");
+            setIsMenuOpen(false);
+          }}
+          className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all"
+        >
           Owner
         </button>
       </div>
 
-      {/* Desktop Right */}
       <div className="hidden md:flex items-center gap-4">
         {user ? (
-          <div className="relative group">
-            <img
-              src={
-                assets.profile_icon ||
-                assets.user_icon ||
-                assets.profile ||
-                assets.avatar
-              }
-              alt="Profile"
-              className="w-10 h-10 rounded-full object-cover cursor-pointer border-2 border-white"
-            />
-            <div className="hidden group-hover:block absolute right-0 top-10 pt-2 w-40 z-50">
-              <ul className="bg-white text-gray-800 rounded-lg shadow-lg py-2 text-sm border border-gray-100">
-                <li
-                  onClick={() => navigate("/my-bookings")}
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
-                >
-                  My Bookings
+          <div className="relative group inline-block">
+            <UserRound className="w-12 h-12 rounded-full bg-white text-gray-700 p-2 cursor-pointer" />
+
+            <div className="absolute top-full right-0 w-40 bg-white shadow-lg rounded-md opacity-0 group-hover:opacity-100 group-hover:visible invisible transition duration-300 z-50">
+              <ul className="py-2">
+                <li>
+                  <Link
+                    to="/my-bookings"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
+                    My Bookings
+                  </Link>
                 </li>
                 <li
                   onClick={logout}
-                  className="px-4 py-2 hover:bg-gray-100 text-red-600 cursor-pointer"
+                  className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 cursor-pointer"
                 >
                   Logout
                 </li>
@@ -92,7 +87,6 @@ const Navbar = () => {
         )}
       </div>
 
-      {/* Mobile Menu Button */}
       <div className="flex items-center gap-3 md:hidden">
         <svg
           onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -108,9 +102,10 @@ const Navbar = () => {
         </svg>
       </div>
 
-      {/* Mobile Menu */}
       <div
-        className={`fixed top-0 left-0 w-full h-screen bg-white text-base flex flex-col md:hidden items-center justify-center gap-6 font-medium text-gray-800 transition-all duration-500 ${isMenuOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed top-0 left-0 w-full h-screen bg-white text-base flex flex-col md:hidden items-center justify-center gap-6 font-medium text-gray-800 transition-all duration-500 ${
+          isMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
       >
         <button
           className="absolute top-4 right-4"
@@ -131,33 +126,37 @@ const Navbar = () => {
         {navLinks.map((link, i) => (
           <Link key={i} to={link.path} onClick={() => setIsMenuOpen(false)}>
             {link.name}
-          </Link> //Link component for navigation links in the mobile menu so no page reload
+          </Link>
         ))}
 
-        <button className="border px-4 py-1 text-sm font-light rounded-full cursor-pointer transition-all">
+        <button
+          onClick={() => {
+            navigate("/owner");
+            setIsMenuOpen(false);
+          }}
+          className="border border-primary px-6 py-2 text-sm font-medium rounded-full cursor-pointer text-primary hover:bg-primary hover:text-white transition-all"
+        >
           Owner
         </button>
 
         {user ? (
           <>
-            <button
-              onClick={() => {
-                navigate("/my-bookings");
-                setIsMenuOpen(false);
-              }}
-              className="cursor-pointer"
+            <Link
+              to="/my-bookings"
+              onClick={() => setIsMenuOpen(false)}
+              className="text-gray-800"
             >
               My Bookings
-            </button>
+            </Link>
+
             <button
-              onClick={() => {
-                logout();
-                setIsMenuOpen(false);
-              }}
-              className="px-8 py-2.5 rounded-full bg-red-500 text-white cursor-pointer"
+              onClick={logout}
+              className="px-8 py-2.5 rounded-full bg-primary text-white hover:bg-blue-700 transition-all duration-500 cursor-pointer"
             >
               Logout
             </button>
+
+            <UserRound className="w-12 h-12 rounded-full bg-gray-100 text-gray-700 p-2" />
           </>
         ) : (
           <button
@@ -165,7 +164,7 @@ const Navbar = () => {
               navigate("/login");
               setIsMenuOpen(false);
             }}
-            className="px-8 py-2.5 rounded-full bg-white text-black hover:bg-primary hover:text-white transition-all duration-500 "
+            className="px-8 py-2.5 rounded-full bg-primary text-white hover:bg-blue-700 transition-all duration-500 cursor-pointer"
           >
             Login
           </button>

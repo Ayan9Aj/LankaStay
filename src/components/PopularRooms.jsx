@@ -1,8 +1,5 @@
-// Importing useContext hook from React to access shared global state
 import { useContext } from "react";
-// Importing AppContext to retrieve the room data stored centrally
 import { AppContext } from "../context/AppContext";
-// Importing the RoomCard component to display individual room details
 import RoomCard from "./RoomCard";
 
 // PopularRooms component displays a grid of top-rated hotel rooms on the page
