@@ -10,7 +10,7 @@ const Hero = () => {
       <main className="flex flex-col md:flex-row items-center max-md:text-center justify-between mt-16 pb-16 px-6 sm:px-10 md:px-24 max-w-7xl mx-auto w-full">
         {/* First div */}
         <motion.div //motion.div is used here to animate the div elment.
-          initial={{ opacity: 0 }} 
+          initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2 }}
           className="flex flex-col items-center md:items-start"
@@ -26,7 +26,7 @@ const Hero = () => {
             <motion.button //motion.button is used here to animate the button element.
               whileHover={{ scale: 1.2 }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
-              className="bg-primary text-white rounded-md py-2.5 text-sm font-medium flex item-center cursor-pointer px-6"
+              className="bg-primary text-white rounded-md py-2.5 text-sm font-medium flex items-center cursor-pointer px-6"
             >
               Show more
             </motion.button>
@@ -35,7 +35,7 @@ const Hero = () => {
             {homePageData.map((item, index) => (
               //motion.div is used here to animate the div element.
               <motion.div //motion.div is used here to animate the div element.
-                key={index} 
+                key={index}
                 animate={{ y: [0, -20, 0] }}
                 transition={{
                   duration: 3,
@@ -45,7 +45,7 @@ const Hero = () => {
                 className="flex items-center flex-col"
               >
                 <img src={item.icon} alt="" className="w-6 h-6" />
-                <div className="flex flex-items-center gap-1 mt-4">
+                <div className="flex items-center gap-1 mt-4">
                   <p className="text-paragraph">{item.value}</p>
                   <p className="text-paragraph">{item.title}</p>
                 </div>
@@ -60,13 +60,13 @@ const Hero = () => {
           animate={{ scale: [0.95, 1.05, 0.95], x: [-5, 5, -5] }}
           transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         >
-          <img src={assets.hero_img} alt=""  />
+          <img src={assets.hero_img} alt="" />
         </motion.div>
       </main>
       {/* form to search for hotels */}
       <form //this form is used to search for hotels based on destination, check-in and check-out dates, and number of guests.
         //Classname is used here to style the form element.bg-[#EAF1FF] sets the background color of the form to a light blue shade
-        className="max-w-4xl w-full mx-auto bg-[#EAF1FF] text-gray-500 rounded-2xl px-6 py-4  flex flex-col md:flex-row max-md:items-start gap-4 max-md:mx-auto"
+        className="max-w-4xl w-full mx-auto bg-[#EAF1FF] text-gray-500 rounded-2xl px-6 py-4 flex flex-col md:flex-row max-md:items-start gap-4 max-md:mx-auto"
       >
         <div>
           <div className="flex items-center gap-2">
@@ -81,7 +81,7 @@ const Hero = () => {
             list="destinations"
             id="destinationInput"
             type="text"
-            className=" rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
+            className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
             placeholder="Type here"
             required
           />
@@ -101,22 +101,22 @@ const Hero = () => {
           <input
             id="checkIn"
             type="date"
-            className=" rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
+            className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
           />
         </div>
-              <img src={assets.calendar_icon} alt="" className="w-4 h-4" />
+
         <div>
           <div className="flex items-center gap-2">
-           
+            <img src={assets.calendar_icon} alt="" className="w-4 h-4" />
             <label htmlFor="checkOut">Check out</label>
           </div>
           <input
             id="checkOut"
             type="date"
-            className=" rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
+            className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
           />
         </div>
-            
+
         <div className="flex md:flex-col max-md:gap-2 max-md:items-center">
           <label htmlFor="guests">Persons</label>
           <input
@@ -124,13 +124,12 @@ const Hero = () => {
             max={4}
             id="guests"
             type="number"
-            className=" rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none  max-w-16"
+            className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none max-w-16"
             placeholder="0"
           />
         </div>
 
         <button className="mt-2 flex items-center justify-center gap-1 rounded-md bg-primary py-3 px-4 text-white my-auto cursor-pointer max-md:w-full max-md:py-1">
-         
           <span>Search</span>
         </button>
       </form>

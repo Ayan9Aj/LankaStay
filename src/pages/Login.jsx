@@ -1,8 +1,13 @@
-import React, { useState } from "react";
-import { Mail,Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import React, { useContext, useState } from "react";
+import { Mail, Lock } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+import { AppContext } from "../context/AppContext";
+
 const Login = () => {
   const [state, setState] = useState("login");
+  const navigate = useNavigate();
+  const { setUser } = useContext(AppContext);
 
   const [formData, setFormData] = useState({
     email: "",
@@ -16,9 +21,12 @@ const Login = () => {
     });
   }; //onChangeHandler is a function that updates the formData state whenever an input field changes.
 
-  const submitHandler =async(e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
     console.log("Form submitted:", formData);
+    setUser(formData);
+    toast.success("Login successful!");
+    navigate("/");
   }; //submitHandler is a function that handles the form submission, preventing the default behavior and logging the form data to the console.
 
   return (
@@ -89,14 +97,14 @@ const Login = () => {
           type="submit"
           className="w-full h-11 rounded-full text-white bg-primary hover:opacity-90 transition-opacity cursor-pointer mt-3"
         >
-         Login
+          Login
         </button>
         <p //Link tag here is used to navigate to the signup page when the user clicks on the "Sign up" link.
           className="text-gray-500 text-sm mt-3 mb-11"
         >
-            Don't have an account?{""}
+          Don't have an account?{" "}
           <Link to="/signup" className="text-primary">
-            Sign up 
+            Sign up
           </Link>
         </p>
       </form>

@@ -1,9 +1,11 @@
-
 import React, { useState } from "react";
-import { Mail, Lock,User } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Mail, Lock, User } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const Signup = () => {
+  const navigate = useNavigate();
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -20,6 +22,8 @@ const Signup = () => {
   const submitHandler = async (e) => {
     e.preventDefault();
     console.log("Form submitted:", formData);
+    toast.success("Account created successfully!");
+    navigate("/login");
   };
 
   return (
@@ -44,7 +48,7 @@ const Signup = () => {
             type="text"
             name="name"
             placeholder="Username"
-            className="border-none outline-none ring-0"
+            className="border-none outline-none ring-0 w-full"
             value={formData.name}
             onChange={onChangeHandler}
             required
@@ -59,7 +63,7 @@ const Signup = () => {
             type="email"
             name="email"
             placeholder="Email id"
-            className="border-none outline-none ring-0"
+            className="border-none outline-none ring-0 w-full"
             value={formData.email}
             onChange={onChangeHandler}
             required
@@ -74,7 +78,7 @@ const Signup = () => {
             type="password"
             name="password"
             placeholder="Password"
-            className="border-none outline-none ring-0"
+            className="border-none outline-none ring-0 w-full"
             value={formData.password}
             onChange={onChangeHandler}
             required
@@ -87,9 +91,8 @@ const Signup = () => {
         >
           Signup
         </button>
-        
-        <p //Link tag here is used to navigate to the login page when the user clicks on the "Login Here" link. 
-        className="text-gray-500 text-sm mt-3 mb-11" >
+
+        <p className="text-gray-500 text-sm mt-3 mb-11">
           Already have an account?{" "}
           <Link to="/login" className="text-primary">
             Login Here
