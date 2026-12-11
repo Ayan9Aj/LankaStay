@@ -1,11 +1,12 @@
-import React, { useContext, useState } from "react";
+import { useContext, useState } from "react";
 import { Mail, Lock } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 
 const Login = () => {
-  const { setUser, navigate } = useContext(AppContext);
+  const { setUser, setOwner, navigate } = useContext(AppContext);
+  const ownerPath = useLocation().pathname.includes("owner");
 
   const [formData, setFormData] = useState({
     email: "",
@@ -23,10 +24,14 @@ const Login = () => {
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    setUser(formData);
-    toast.success("Login successful!");
-    navigate("/");
+    if (ownerPath) {
+      setOwner(true);
+      toast.success("Owner login successful!");
+    } else {
+      setUser(formData);
+      toast.success("Login successful!");
+      navigate("/");
+    }
   };
 
   return (
@@ -36,7 +41,7 @@ const Login = () => {
         className="sm:w-[350px] w-full mx-auto mt-36 text-center border border-gray-300/60 rounded-2xl px-8 bg-white"
       >
         <h1 className="text-heading text-3xl mt-10 font-medium">
-          {state === "login" ? "Login" : "Sign up"}
+          {ownerPath ? "Owner Login" : state === "login" ? "Login" : "Sign up"}
         </h1>
         <p className="text-paragraph text-sm mt-2">
           Please sign in to continue
@@ -99,12 +104,15 @@ const Login = () => {
         >
           Login
         </button>
-        <p className="text-gray-500 text-sm mt-3 mb-11">
-          Don't have an account?{" "}
-          <Link to="/signup" className="text-primary">
-            Sign up
-          </Link>
-        </p>
+        {!ownerPath && (
+          <p className="text-gray-500 text-sm mt-3 mb-11">
+            Don't have an account?{" "}
+            <Link to="/signup" className="text-primary">
+              Sign up
+            </Link>
+          </p>
+        )}
+        {ownerPath && <div className="mb-10" />}
       </form>
     </div>
   );

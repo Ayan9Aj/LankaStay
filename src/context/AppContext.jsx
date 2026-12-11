@@ -1,12 +1,11 @@
-
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { hotelsData,roomsData} from "../assets/assets";
+import { hotelsData, roomsData } from "../assets/assets";
 
 export const AppContext = createContext();
 
 const AppContextProvider = ({ children }) => {
-  //AppContextProvider acts as a central storage and control centre for your entire website.
+  // AppContextProvider acts as a central storage and control centre for your entire website.
   // Instead of passing user information, owner information, and navigation functions through multiple components using props,
   // developer store them in one shared context. Any component can access them using useContext(AppContext).
 
@@ -26,14 +25,14 @@ const AppContextProvider = ({ children }) => {
   };
   const fetchRoomsData = () => {
     // Fetches room data and updates the roomData state.
-    // Currently using local assets for frontend testing instead of a backend database. After backend data will come from backen.
+    // Currently using local assets for frontend testing instead of a backend database. After backend data will come from backend.
     setRoomsData(roomsData);
   };
 
   useEffect(() => {
-    //fetching the hotel data when website load
+    // fetching the hotel data when website load
     fetchHotelsData();
-    ////fetching the room data when website load
+    // fetching the room data when website load
     fetchRoomsData();
   }, []);
 
@@ -46,6 +45,7 @@ const AppContextProvider = ({ children }) => {
     hotelData,
     setHotelData,
     roomData,
+    setRoomsData,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

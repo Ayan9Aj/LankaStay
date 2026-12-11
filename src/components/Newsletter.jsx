@@ -1,8 +1,24 @@
-// Importing React to create the functional component
-import React from 'react'
+// Importing React and useState hook to create the functional component and manage input state
+import React, { useState } from "react";
+// Importing toast to show a confirmation notification when a user subscribes
+import toast from "react-hot-toast";
 
 // Newsletter component displays the email subscription section and feature highlights
 const Newsletter = () => {
+  // State to store the user's entered email address
+  const [email, setEmail] = useState("");
+
+  // Handles form submission, shows a success toast, and clears the input field
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      toast.error("Please enter a valid email address");
+      return;
+    }
+    toast.success("Subscribed successfully! Check your inbox for exclusive hotel deals.");
+    setEmail("");
+  };
+
   return (
     // Main outer container div: aligns the 3 columns horizontally on desktop (md:flex-row) and vertically on mobile (flex-col)
     <div className="py-12 flex md:flex-row flex-col border border-gray-500/30 rounded-lg items-start md:items-center justify-between gap-5 text-sm max-w-5xl mx-auto bg-white p-8">
@@ -13,16 +29,30 @@ const Newsletter = () => {
         <h1 className="text-3xl font-semibold text-gray-700">Subscribe to our newsletter</h1>
         
         {/* Subtitle paragraph explaining the newsletter */}
-        <p className="text-gray-500 mt-2">Nostrud amet eu ullamco nisi aute in ad minim nostrud adipisicing velit quis. Duis tempor incididunt dolore.</p>
+        <p className="text-gray-500 mt-2">
+          Get exclusive hotel deals, seasonal travel discounts, and curated destination guides delivered straight to your inbox.
+        </p>
         
-        {/* Input & button wrapper div: places the email input box and Subscribe button side-by-side */}
-        <div className="flex items-center gap-4 mt-10">
-          {/* Text input field where users enter their email address */}
-          <input className="py-2 px-3 w-full outline-none focus:border-indigo-500/60 transition max-w-64 border border-gray-500/30 rounded-md" type="text" placeholder="Enter you email" />
+        {/* Form wrapper: places the email input box and Subscribe button side-by-side and handles submission */}
+        <form onSubmit={handleSubscribe} className="flex items-center gap-4 mt-10">
+          {/* Email input field where users enter their email address */}
+          <input
+            className="py-2 px-3 w-full outline-none focus:border-indigo-500/60 transition max-w-64 border border-gray-500/30 rounded-md"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Enter your email"
+            required
+          />
           
           {/* Submit button to subscribe to the newsletter */}
-          <button className=" bg-primary  px-6 py-2 rounded text-white font-medium">Subscribe</button>
-        </div>
+          <button
+            type="submit"
+            className="bg-primary px-6 py-2 rounded text-white font-medium cursor-pointer"
+          >
+            Subscribe
+          </button>
+        </form>
       </div>
 
       {/* Middle column div: displays the "Weekly articles" feature block */}
@@ -40,7 +70,9 @@ const Newsletter = () => {
           <h3 className="text-base font-medium text-gray-800">Weekly articles</h3>
         </div>
         {/* Description paragraph for the "Weekly articles" feature */}
-        <p className="text-gray-500">Non laboris consequat cupidatat laborum magna. Eiusmod non irure cupidatat duis commodo amet.</p>
+        <p className="text-gray-500">
+          Receive handpicked travel stories, top-rated hotel reviews, and weekend getaway ideas every week.
+        </p>
       </div>
 
       {/* Right column div: displays the "No spam" feature block */}
@@ -58,12 +90,14 @@ const Newsletter = () => {
           <h3 className="text-base font-medium text-gray-800">No spam</h3>
         </div>
         {/* Description paragraph for the "No spam" feature */}
-        <p className="text-gray-500">Officia excepteur ullamco ut sint duis proident non adipisicing. Voluptate incididunt anim.</p>
+        <p className="text-gray-500">
+          We respect your inbox. Only valuable travel offers and booking updates—unsubscribe anytime with one click.
+        </p>
       </div>
 
     </div>
   );
-}
+};
 
 // Exporting Newsletter component so it can be imported in Home or other pages
-export default Newsletter
+export default Newsletter;

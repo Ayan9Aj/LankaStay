@@ -1,15 +1,18 @@
-import React from "react";
+import React, { useContext } from "react";
 import { motion } from "motion/react";
 import { homePageData, assets, cities } from "../assets/assets";
+import { AppContext } from "../context/AppContext";
 
 const Hero = () => {
+  // useContext is used here to access the navigate function from AppContext
+  const { navigate } = useContext(AppContext);
+
   return (
-    <
-      //React.Fragment is used here to wrap the main and form elements without adding extra nodes to the DOM.
-    >
+    <>
+      {/* React.Fragment is used here to wrap the main and form elements without adding extra nodes to the DOM. */}
       <main className="flex flex-col md:flex-row items-center max-md:text-center justify-between mt-16 pb-16 px-6 sm:px-10 md:px-24 max-w-7xl mx-auto w-full">
         {/* First div */}
-        <motion.div //motion.div is used here to animate the div elment.
+        <motion.div // motion.div is used here to animate the div element.
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 2 }}
@@ -23,7 +26,11 @@ const Hero = () => {
             make another memorable moments.
           </p>
           <div className="flex flex-col md:flex-row items-center mt-8 gap-3">
-            <motion.button //motion.button is used here to animate the button element.
+            <motion.button // motion.button is used here to animate the button element and navigate to the hotels page on click.
+              onClick={() => {
+                navigate("/hotels");
+                window.scrollTo(0, 0);
+              }}
               whileHover={{ scale: 1.2 }}
               transition={{ duration: 0.5, ease: "easeInOut" }}
               className="bg-primary text-white rounded-md py-2.5 text-sm font-medium flex items-center cursor-pointer px-6"
@@ -33,8 +40,7 @@ const Hero = () => {
           </div>
           <div className="flex flex-wrap items-center gap-16 mt-8">
             {homePageData.map((item, index) => (
-              //motion.div is used here to animate the div element.
-              <motion.div //motion.div is used here to animate the div element.
+              <motion.div // motion.div is used here to animate the div element.
                 key={index}
                 animate={{ y: [0, -20, 0] }}
                 transition={{
@@ -64,13 +70,13 @@ const Hero = () => {
         </motion.div>
       </main>
       {/* form to search for hotels */}
-      <form //this form is used to search for hotels based on destination, check-in and check-out dates, and number of guests.
-        //Classname is used here to style the form element.bg-[#EAF1FF] sets the background color of the form to a light blue shade
+      <form // this form is used to search for hotels based on destination, check-in and check-out dates, and number of guests.
+        // Classname is used here to style the form element. bg-[#EAF1FF] sets the background color of the form to a light blue shade
         className="max-w-4xl w-full mx-auto bg-[#EAF1FF] text-gray-500 rounded-2xl px-6 py-4 flex flex-col md:flex-row max-md:items-start gap-4 max-md:mx-auto"
       >
         <div>
           <div className="flex items-center gap-2">
-            <img //img tag here is used to set icons for the form tag
+            <img // img tag here is used to set icons for the form tag
               src={assets.calendar_icon}
               alt=""
               className="w-4 h-4"
@@ -87,7 +93,7 @@ const Hero = () => {
           />
           <datalist id="destinations">
             {cities.map((city, index) => (
-              //datalist and map function is used here for showing the city list suggestions
+              // datalist and map function is used here for showing the city list suggestions
               <option key={index} value={city} />
             ))}
           </datalist>
