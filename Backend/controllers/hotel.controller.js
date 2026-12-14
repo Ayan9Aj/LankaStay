@@ -12,9 +12,9 @@ export const registerHotel=async(req,res)=>{
             if(!hotelName || 
                 !hotelAddress || 
                 !rating ||
-                 !price || 
-                 !amenities|| 
-                 !image){
+                !price || 
+                !amenities|| 
+                !image){
                 return res
                 .status(400)
                 .json({message:"All fields are required",success:false});

@@ -16,6 +16,7 @@ dotenv.config();
 const app = express();
 
 //database connection
+
 connectDB();
 
 // Middlewares
