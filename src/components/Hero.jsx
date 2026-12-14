@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { motion } from "motion/react";
 import { homePageData, assets, cities } from "../assets/assets";
 import { AppContext } from "../context/AppContext";
@@ -6,6 +6,21 @@ import { AppContext } from "../context/AppContext";
 const Hero = () => {
   // useContext is used here to access the navigate function from AppContext
   const { navigate } = useContext(AppContext);
+
+  // useState is used here to store the search form input values
+  const [destination, setDestination] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [guests, setGuests] = useState("");
+
+  // handleSearch prevents page reload on form submit and navigates to /hotels with search data
+  const handleSearch = (e) => {
+    e.preventDefault();
+    navigate("/hotels", {
+      state: { destination, checkIn, checkOut, guests },
+    });
+    window.scrollTo(0, 0);
+  };
 
   return (
     <>
@@ -72,6 +87,7 @@ const Hero = () => {
       {/* form to search for hotels */}
       <form // this form is used to search for hotels based on destination, check-in and check-out dates, and number of guests.
         // Classname is used here to style the form element. bg-[#EAF1FF] sets the background color of the form to a light blue shade
+        onSubmit={handleSearch}
         className="max-w-4xl w-full mx-auto bg-[#EAF1FF] text-gray-500 rounded-2xl px-6 py-4 flex flex-col md:flex-row max-md:items-start gap-4 max-md:mx-auto"
       >
         <div>
@@ -87,6 +103,8 @@ const Hero = () => {
             list="destinations"
             id="destinationInput"
             type="text"
+            value={destination}
+            onChange={(e) => setDestination(e.target.value)}
             className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
             placeholder="Type here"
             required
@@ -107,6 +125,8 @@ const Hero = () => {
           <input
             id="checkIn"
             type="date"
+            value={checkIn}
+            onChange={(e) => setCheckIn(e.target.value)}
             className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
           />
         </div>
@@ -119,6 +139,8 @@ const Hero = () => {
           <input
             id="checkOut"
             type="date"
+            value={checkOut}
+            onChange={(e) => setCheckOut(e.target.value)}
             className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none"
           />
         </div>
@@ -130,12 +152,17 @@ const Hero = () => {
             max={4}
             id="guests"
             type="number"
+            value={guests}
+            onChange={(e) => setGuests(e.target.value)}
             className="rounded border border-gray-200 px-3 py-1.5 mt-1.5 text-sm outline-none max-w-16"
             placeholder="0"
           />
         </div>
 
-        <button className="mt-2 flex items-center justify-center gap-1 rounded-md bg-primary py-3 px-4 text-white my-auto cursor-pointer max-md:w-full max-md:py-1">
+        <button
+          type="submit"
+          className="mt-2 flex items-center justify-center gap-1 rounded-md bg-primary py-3 px-4 text-white my-auto cursor-pointer max-md:w-full max-md:py-1"
+        >
           <span>Search</span>
         </button>
       </form>
