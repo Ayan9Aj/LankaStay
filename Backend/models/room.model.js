@@ -1,40 +1,51 @@
+
 import mongoose from "mongoose";
 
-const hotelSchema = new mongoose.Schema({
-    hotelName: {
-        type: String,
-        required: true,
-    },
-    hotelAddress: {
-        type: String,
-        required: true,
-    },
-    rating:{
-       type: String,
-        required: true,
-    },
-    price:{
-        type: String,
-        required: true},
+const roomSchema = new mongoose.Schema(
+    {
+        hotel: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Hotel",
+            required: true,
+        },
 
-    amenities:{
-        type: String,
-        required: true,
-    },
-    image:{
-        type: String,
-        required: true,},
+        roomType: {
+            type: String,
+            required: true,
+            trim: true,
+        },
 
-    owner:{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true,
-    },
+        pricePerNight: {
+            type: Number,
+            required: true,
+            min: 0,
+        },
 
-    
-},
-{timestamps:true}
+        description: {
+            type: String,
+            required: true,
+        },
+
+        images: {
+            type: [String],
+            required: true,
+        },
+
+        amenities: {
+            type: [String],
+            default: [],
+        },
+
+        isAvailable: {
+            type: Boolean,
+            default: true,
+        },
+    },
+    {
+        timestamps: true,
+    }
 );
 
-const Hotel=mongoose.model("Hotel",hotelSchema);
-export default Hotel;
+const Room = mongoose.model("Room", roomSchema);
+
+export default Room;
