@@ -1,9 +1,16 @@
-import express from "express";                              
+
+import express from "express";
 
 import { isAuthenticated } from "../middlewares/isAuthenticated.js";
 import { isOwner } from "../middlewares/isOwner.js";
-import{upload} from "../middlewares/multer.js";
-import { registerHotel } from "../controllers/hotel.controller.js";
+import { upload } from "../config/multer.js";
+
+import {
+    registerHotel,
+    getOwnerHotels,
+    getAllHotels,
+    deleteHotel
+} from "../controllers/hotel.controller.js";
 
 const hotelRouter = express.Router();
 
@@ -16,8 +23,28 @@ hotelRouter.post(
     registerHotel
 );
 
-hotelRouter.get("/get", isAuthenticated, isOwner, getOwnerHotels);
-hotelRouter.get("/get-all", isAuthenticated, isOwner, getAllHotels);
-hotelRouter.delete("/delete/:hotelId", isAuthenticated, isOwner, deleteHotel);
+// Get owner hotels
+hotelRouter.get(
+    "/get",
+    isAuthenticated,
+    isOwner,
+    getOwnerHotels
+);
 
-    export default hotelRouter;
+// Get all hotels
+hotelRouter.get(
+    "/get-all",
+    isAuthenticated,
+    isOwner,
+    getAllHotels
+);
+
+// Delete hotel
+hotelRouter.delete(
+    "/delete/:hotelId",
+    isAuthenticated,
+    isOwner,
+    deleteHotel
+);
+
+export default hotelRouter;
