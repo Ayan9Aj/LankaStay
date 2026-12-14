@@ -1,13 +1,18 @@
-import mongoose from "mongoose";
+import { MongoClient } from 'mongodb';
 
-export const connectDB = async () => {
-    try {
-        await mongoose.connect(process.env.MONGODB_URI);
+const client = new MongoClient("mongodb+srv://bwubca24180_db_user:<db_password>@cluster0.vfhbhry.mongodb.net/?compressors=zlib");
 
-        console.log("MongoDB connected successfully");
+export async function connectToMongoDB() {
+  try {
+    await client.connect();
+    console.log("Database connected successfully!");
+    return client;
+  } catch (err) {
+    console.dir(err);
+  }
+}
 
-    } catch (error) {
-        console.error("MongoDB connection failed:", error.message);
-        throw error;
-    }
-};
+// Call this only when your application terminates
+export async function disconnectFromMongoDB() {
+  await client.close();
+}

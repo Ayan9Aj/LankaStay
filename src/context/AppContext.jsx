@@ -1,6 +1,9 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { hotelsData, roomsData } from "../assets/assets";
+import axios from "axios";
+axios.defaults.withCredentials = true;
+axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
 
 export const AppContext = createContext();
 
@@ -46,6 +49,7 @@ const AppContextProvider = ({ children }) => {
     setHotelData,
     roomData,
     setRoomsData,
+    axios,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

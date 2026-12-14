@@ -1,15 +1,20 @@
-import React, { useState } from "react";
+
+import React, { useState, useContext } from "react";
 import { Mail, Lock, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import { AppContext } from "../context/AppContext";
 
 const Signup = () => {
+
+  const { axios } = useContext(AppContext);
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
+    role: "",
   });
 
   const onChangeHandler = (e) => {
@@ -21,9 +26,32 @@ const Signup = () => {
 
   const submitHandler = async (e) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    toast.success("Account created successfully!");
-    navigate("/login");
+
+    try {
+      const { data } = await axios.post(
+        "/api/user/signup",
+        formData
+      );
+
+      if (data.success) {
+        toast.success(data.message);
+        navigate("/login");
+      } else {
+        toast.error(data.message);
+      }
+
+    } catch (error) {
+  console.log("Signup Error:", error);
+
+  console.log("Error Response:", error.response?.data);
+  console.log("Status Code:", error.response?.status);
+
+  toast.error(
+    error.response?.data?.message ||
+    error.message ||
+    "Signup failed"
+  );
+}
   };
 
   return (
@@ -70,6 +98,21 @@ const Signup = () => {
           />
         </div>
 
+        {/* Role Selection */}
+        <div className="w-full mt-4">
+          <select
+            name="role"
+            onChange={onChangeHandler}
+            value={formData.role}
+            className="w-full bg-white border border-gray-300/80 h-12 rounded-full px-6 outline-none"
+            required
+          >
+            <option value="">Select Role</option>
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
         {/* Password Input */}
         <div className="flex items-center mt-4 w-full bg-white border border-gray-300/80 h-12 rounded-full overflow-hidden pl-6 gap-2">
           <Lock className="w-4 h-4" />
@@ -98,6 +141,7 @@ const Signup = () => {
             Login Here
           </Link>
         </p>
+
       </form>
     </div>
   );

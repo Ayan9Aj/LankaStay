@@ -3,41 +3,47 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
+import dns from "node:dns";
+
 
 import { connectDB } from "./config/connectDB.js";
 import userRouter from "./routes/user.routes.js";
-import userRouter from "./routes/hotel.routes.js";
-import dns from "node:dns";
+import hotelRouter from "./routes/hotel.routes.js";
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
-
+// Load environment variables
 dotenv.config();
+
+// DNS configuration
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 const app = express();
 
-//database connection
-connectDB();
-
-
-// Middlewares
+    // Middleware
 app.use(express.json());
+
 app.use(cors({
     origin: "http://localhost:5173",
     credentials: true
 }));
+
 app.use(cookieParser());
 
-// API endpoints
+// Test API
 app.get("/", (req, res) => {
-    res.send("Hello world from server");
+    res.send("Hello world from LankaStay server!");
 });
 
+// Static files
 app.use("/images", express.static("uploads"));
+
+// API routes
 app.use("/api/user", userRouter);
 app.use("/api/hotel", hotelRouter);
 
-const PORT = process.env.PORT || 4000;
+// Server configuration
+const PORT = process.env.PORT || 5173;
 
+// Start server
 const startServer = async () => {
     try {
         await connectDB();
