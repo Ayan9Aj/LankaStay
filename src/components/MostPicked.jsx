@@ -32,7 +32,7 @@ const MostPicked = () => {
           >
             <img
               // Displays the image of the current hotel.
-              src={item.image}
+              src={`http://localhost:4000/images/${item.image}`}
               alt=""
               className="size-56 object-cover object-top"
             />
@@ -44,13 +44,13 @@ const MostPicked = () => {
             >
               <h1 
               //displays the hotel name
-              className="text-lg font-medium">{item.name}</h1>
+              className="text-lg font-medium">{item.hotelName}</h1>
               <p
               //displays the address
-              className="text-sm">{item.address}</p>
+              className="text-sm">{item.hotelAddress}</p>
               <h1
               //displays the price 
-              className="text-lg font-medium">{item.price}</h1>
+              className="text-lg font-medium">${item.price}</h1>
             </div>
           </motion.div>
         ))}

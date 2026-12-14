@@ -1,13 +1,14 @@
 // Import React hooks, AppContext for navigation/state, and toast for notifications
 import { useState, useContext } from "react";
 import { AppContext } from "../../context/AppContext";
-import toast from "react-hot-toast";
+import {toast} from "react-hot-toast";
 
 const RegisterHotels = () => {
   // Access navigate and setHotelData from AppContext
   const { navigate, setHotelData } = useContext(AppContext);
 
   // 1. State to store all input field values of the hotel registration form
+  const[axios]=useContext(AppContext);
   const [data, setData] = useState({
     hotelName: "",
     hotelAddress: "",
@@ -55,7 +56,23 @@ const RegisterHotels = () => {
     formData.append("price", data.price);
     formData.append("amenities", data.amenities);
     formData.append("image", file);
-    console.log(data);
+
+    try{
+      const {data}=await axios.post("/api/hotel/register",formData);
+      
+      if(data.success){
+        toast.success(data.message);
+        navigate("/owner");
+      }else{
+        toast.error(data.message);
+      }
+
+    }catch(error){
+      toast.error(error.message);
+
+    }
+  
+    
 
     // Add the newly registered hotel to hotelData state if setHotelData is available in AppContext
     if (setHotelData) {

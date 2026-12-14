@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { hotelsData, roomsData } from "../assets/assets";
+import axios from "axios";
 
 export const AppContext = createContext();
 
@@ -18,10 +19,20 @@ const AppContextProvider = ({ children }) => {
   // hotelData Stores the hotel information that will be displayed throughout the website.
   // (for prototype frontend only real data will fetch from database)
 
-  const fetchHotelsData = () => {
+  const fetchHotelsData =async () => {
     // Fetches hotel data and updates the hotelData state.
     // Currently using local assets for frontend testing instead of a backend database. After backend data will come from backend.
-    setHotelData(hotelsData);
+    try{
+      const {data}= await axios.get("/owner/hotel/get-all");
+      if(data.success){
+        setHotelData(data.hotels);
+      }else{
+        toast.error(data.message);
+      }
+
+    }catch(error){
+      toast.error(data.message);
+    }
   };
   const fetchRoomsData = () => {
     // Fetches room data and updates the roomData state.

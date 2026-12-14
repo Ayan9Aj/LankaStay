@@ -3,11 +3,51 @@ import React, { useContext } from "react";
 import { AppContext } from "../../context/AppContext";
 import { motion } from "motion/react";
 import { MapIcon, Star } from "lucide-react";
-import toast from "react-hot-toast";
+import {toast} from "react-hot-toast";
 
 const AllHotels = () => {
   // Access hotelData, setHotelData, and navigate function from AppContext
-  const { hotelData, setHotelData, navigate } = useContext(AppContext);
+  const { navigate, axios } = useContext(AppContext);
+
+  const [hotelData, setHotelData] = useState([]);
+
+  const fetchOwnerHotels = async () => {
+    try{
+      const {data}=await axios.get("/owner/hotel/get");
+      if(data.success){
+        setHotelData(data.hotels);
+      }else{
+        toast.error(data.message);
+      }
+
+    }catch(error){
+      toast.error(data.message);
+    }
+  };
+
+
+  useEffect(()=>{
+    fetchOwnerHotels();
+  },[]);
+
+  const deleteHotel=async(id)=>{
+
+    try{
+      const {data}=await axios.delete(`/api/hotel/delete/${id}`)
+      if(data.success){
+        toast.success(data.message)
+        fetchOwnerHotels();
+      }else{
+        toast.error(data.message);
+      }
+
+    }catch(error){
+      toast.error(error.message);
+
+    }
+
+
+  };
 
   // Removes the selected hotel from the frontend list by its ID and shows a toast notification
   const handleDelete = (id) => {
@@ -79,7 +119,7 @@ const AllHotels = () => {
               <tbody className="divide-y divide-gray-100">
                 {hotelData.map((hotel, index) => (
                   <tr
-                    key={hotel.id}
+                    key={hotel._id}
                     // Alternates row background colors for better readability
                     className={`hover:bg-blue-50 transition-all duration-200 ${
                       index % 2 === 0 ? "bg-white" : "bg-gray-50"
@@ -90,15 +130,15 @@ const AllHotels = () => {
                       <div className="flex items-center space-x-4">
                         <div className="relative">
                           <img
-                            src={hotel.image}
-                            alt={hotel.name}
+                            src={`http://localhost:4000/images/${hotel.image}`}
+                            alt={hotel.hotelname}
                             className="w-20 h-16 rounded-xl object-cover shadow-md"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-2xl"></div>
                         </div>
                         <div>
                           <h3 className="text-lg font-semibold text-gray-800 hover:text-blue-600 transition-colors">
-                            {hotel.name}
+                            {hotel.hotelname}
                           </h3>
                         </div>
                       </div>
@@ -109,7 +149,7 @@ const AllHotels = () => {
                       <div className="flex items-start space-x-2">
                         <MapIcon className="w-4 h-4 text-gray-400 mt-1 flex-shrink-0" />
                         <span className="text-gray-600 text-sm leading-relaxed">
-                          {hotel.address}
+                          {hotel.hoteladdress}
                         </span>
                       </div>
                     </td>
@@ -118,7 +158,7 @@ const AllHotels = () => {
                     <td className="px-6 py-6">
                       <div className="flex items-center space-x-2">
                         <span className="text-gray-600 text-sm leading-relaxed">
-                          {hotel.ownerName}
+                          {hotel.owner.name}
                         </span>
                       </div>
                     </td>
@@ -127,7 +167,7 @@ const AllHotels = () => {
                     <td className="px-6 py-6">
                       <div className="flex items-center space-x-2">
                         <span className="text-gray-600 text-sm leading-relaxed">
-                          {hotel.contactNumber}
+                          +91 947749092
                         </span>
                       </div>
                     </td>
@@ -145,14 +185,14 @@ const AllHotels = () => {
                     {/* Column 6: Price per night */}
                     <td className="px-6 py-6">
                       <span className="text-2xl font-bold text-pink-600">
-                        {hotel.price}
+                        ${hotel.price}
                       </span>
                     </td>
 
                     {/* Column 7: Hotel amenities (displays the first 3 items as badges) */}
                     <td className="px-6 py-6">
                       <div className="flex flex-wrap gap-1">
-                        {hotel.amenities.slice(0, 3).map((amenity, index) => (
+                        {hotel.amenities.split(",").map((amenity, index) => (
                           <span
                             key={index}
                             className="px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full"
@@ -165,10 +205,7 @@ const AllHotels = () => {
 
                     {/* Column 8: Delete action button */}
                     <td className="px-6 py-6">
-                      <button
-                        onClick={() => handleDelete(hotel.id)}
-                        className="bg-red-500 hover:bg-red-600 transition-colors text-white py-1 px-4 rounded-full cursor-pointer"
-                      >
+                     <button onClick={()=>deleteHotel(hotel._id)}>
                         delete
                       </button>
                     </td>
