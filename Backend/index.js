@@ -6,18 +6,18 @@ import dotenv from "dotenv";
 
 import { connectDB } from "./config/connectDB.js";
 import userRouter from "./routes/user.routes.js";
-import userRouter from "./routes/hotel.routes.js";
+import hotelRouter from "./routes/hotel.routes.js";
 import dns from "node:dns";
 
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+// dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 dotenv.config();
 
 const app = express();
 
 //database connection
-connectDB();
 
+connectDB();
 
 // Middlewares
 app.use(express.json());
@@ -36,20 +36,11 @@ app.use("/images", express.static("uploads"));
 app.use("/api/user", userRouter);
 app.use("/api/hotel", hotelRouter);
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
-    try {
-        await connectDB();
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+});
 
-        app.listen(PORT, () => {
-            console.log(`Server is running on port ${PORT}`);
-        });
 
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
-    }
-};
-
-startServer();
+//commented code for testing DNS resolution
