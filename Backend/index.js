@@ -41,7 +41,7 @@ app.use("/api/user", userRouter);
 app.use("/api/hotel", hotelRouter);
 
 // Server configuration
-const PORT = process.env.PORT || 5173;
+const PORT = process.env.PORT || 4000;
 
 // Start server
 const startServer = async () => {
@@ -59,3 +59,6 @@ const startServer = async () => {
 };
 
 startServer();
+
+
+//commented out code for future reference
