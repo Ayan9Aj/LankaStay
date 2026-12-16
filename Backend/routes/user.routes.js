@@ -15,13 +15,13 @@ userRouter.post("/signup", signup);
 
 userRouter.post("/login", login);
 
-userRouter.get("/is-auth", isAuthenticated, (req, res) => {
-    return res.status(200).json({
-        success: true,
-        user: req.user
-    });
-});
+// userRouter.get("/is-auth", isAuthenticated, (req, res) => {
+//     return res.status(200).json({
+//         success: true,
+//         user: req.user
+//     });
+// });
 
-userRouter.post("/logout", isAuthenticated, logout);
+userRouter.get("/logout", isAuthenticated, logout);
 
 export default userRouter;

@@ -1,52 +1,59 @@
+
 import { createContext, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { hotelsData, roomsData } from "../assets/assets";
+import { hotelsData,roomsData } from "../assets/assets";
 import axios from "axios";
 
+// Ensures cookies are sent with requests for authentication.
+axios.defaults.withCredentials = true; 
+// Sets the base URL for API requests.
+axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL; 
+// Creates a shared context for application data.
 export const AppContext = createContext();
 
+// Manages and shares common data across all components.
 const AppContextProvider = ({ children }) => {
-  // AppContextProvider acts as a central storage and control centre for your entire website.
-  // Instead of passing user information, owner information, and navigation functions through multiple components using props,
-  // developer store them in one shared context. Any component can access them using useContext(AppContext).
+  const navigate = useNavigate(); // Handles navigation between pages.
 
-  const navigate = useNavigate();
-  const [user, setUser] = useState(null);
-  const [owner, setOwner] = useState(null);
-  const [hotelData, setHotelData] = useState([]);
-  const [roomData, setRoomsData] = useState([]);
+  const [user, setUser] = useState(null); // Stores logged-in user information.
+  const [owner, setOwner] = useState(null); // Stores hotel owner information.
+  const [hotelData, setHotelData] = useState([]); // Stores hotel data fetched from backend.
+  const [roomData, setRoomsData] = useState([]); // Stores room data from assets.
 
-  // hotelData Stores the hotel information that will be displayed throughout the website.
-  // (for prototype frontend only real data will fetch from database)
+  // Fetches all hotels from the backend API.
+  const fetchHotelsData = async () => {
+    try {
+      const response = await axios.get("/api/hotel/get-all", {
+        withCredentials: true,
+      });
 
-  const fetchHotelsData =async () => {
-    // Fetches hotel data and updates the hotelData state.
-    // Currently using local assets for frontend testing instead of a backend database. After backend data will come from backend.
-    try{
-      const {data}= await axios.get("/owner/hotel/get-all");
-      if(data.success){
-        setHotelData(data.hotels);
-      }else{
-        toast.error(data.message);
+      console.log("FULL HOTEL RESPONSE:", response);
+      console.log("HOTEL RESPONSE DATA:", response.data);
+
+      if (response.data.success) {
+        setHotelData(response.data.hotels || []);
+      } else {
+        console.error("Hotel fetching failed:", response.data);
       }
-
-    }catch(error){
-      toast.error(data.message);
+    } catch (error) {
+      console.error("HOTEL API ERROR:", error);
+      console.error("ERROR RESPONSE:", error.response?.data);
+      console.error("STATUS CODE:", error.response?.status);
     }
   };
+
+  // Loads predefined room data from the assets file.
   const fetchRoomsData = () => {
-    // Fetches room data and updates the roomData state.
-    // Currently using local assets for frontend testing instead of a backend database. After backend data will come from backend.
     setRoomsData(roomsData);
   };
 
+  // Fetches hotel and room data when the provider loads.
   useEffect(() => {
-    // fetching the hotel data when website load
     fetchHotelsData();
-    // fetching the room data when website load
     fetchRoomsData();
   }, []);
 
+  // Makes shared data and functions available to other components.
   const value = {
     navigate,
     user,
@@ -54,12 +61,16 @@ const AppContextProvider = ({ children }) => {
     owner,
     setOwner,
     hotelData,
-    setHotelData,
     roomData,
-    setRoomsData,
+    axios,
   };
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+    </AppContext.Provider>
+  );
 };
 
+// Exports the context provider for use in the application.
 export default AppContextProvider;
