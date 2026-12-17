@@ -1,55 +1,47 @@
 import { useContext, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
-import {
-  MapPin,
-  Star,
-  Calendar,
-  Users,
-  CheckCircle,
-  XCircle,
-  User,
-  Wifi,
-  Car,
-  Coffee,
-  Tv,
-  Wind,
-  Bath,
-  Utensils,
-  Mountain,
-  Eye,
-  Building,
-  TreePine,
-  BedDouble,
-  Sparkles,
-  ShieldCheck,
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
+import {  MapPin,Star,Calendar,Users,CheckCircle,XCircle,User,Wifi,Car,Coffee,Tv,Wind,Bath,Utensils,Mountain,Eye,Building,TreePine,BedDouble,Sparkles,ShieldCheck,ArrowLeft,ChevronLeft,ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
- //single room page component that displays detailed information about a specific hotel room,
- //  including images, amenities, and a booking form.
+//single room page component that displays detailed information about a specific hotel room,
+//  including images, amenities, and a booking form.
 const SingleRoom = () => {
-  const { publicRoomData, publicRoomsLoading } = useContext(AppContext);
+  const { publicRoomData, publicRoomsLoading, axios, navigate } =
+    useContext(AppContext);
   //publicRoomData contains the list of rooms fetched from the backend,
   //  and publicRoomsLoading indicates whether the data is still being loaded.
   const { id } = useParams();
-  const navigate = useNavigate();
 
   const [selectedImage, setSelectedImage] = useState(0);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
-  const [person, setPerson] = useState(1);
+
+  // Keep all booking form values together for consistent updates and submission.
+  const [bookingData, setBookingData] = useState({
+    checkIn: "",
+    checkOut: "",
+    person: 1,
+  });
+
+  // Track the availability request and approval for the currently selected dates.
+  const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
+  const [isAvailable, setIsAvailable] = useState(false);
+
+  // Any change to the booking details requires availability to be checked again.
+  const onChangeHandler = (e) => {
+    setBookingData((previousData) => ({
+      ...previousData,
+      [e.target.name]: e.target.value,
+    }));
+    setIsAvailable(false);
+  };
 
   // Find the selected room from public room data.
   const room = publicRoomData.find((r) => r._id === id);
 
   // Convert stored image filenames into backend image URLs.
 
-// Converts an image filename or path into a complete image URL.
-const getImageURL = (image) => {
-
+  // Converts an image filename or path into a complete image URL.
+  const getImageURL = (image) => {
     // If no image value is provided, return an empty string.
     if (!image) return "";
 
@@ -61,17 +53,15 @@ const getImageURL = (image) => {
     // replace(/\/$/, "") removes the trailing slash, if one exists.
     const backendURL = import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "");
 
-    // If the image path starts with "/",
-    // attach it directly to the backend URL.
-    if (image.startsWith("/")) {
-      return `${backendURL}${image}`;
-    }
+    // Avoid creating an invalid URL if the backend URL is not configured.
+    if (!backendURL) return image;
 
-    // Otherwise, assume the image is just a filename.
-    // Add the backend's /images/ folder before the filename.
+    // Handle paths that already include a leading slash.
+    if (image.startsWith("/")) return `${backendURL}${image}`;
+
+    // Otherwise, treat the value as an image filename.
     return `${backendURL}/images/${image}`;
-};
-
+  };
 
   // Supports both string and array amenities.
   const normalizeAmenities = (amenities) => {
@@ -81,10 +71,14 @@ const getImageURL = (image) => {
       return amenities.filter(Boolean);
     }
 
-    return amenities
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
+    if (typeof amenities === "string") {
+      return amenities
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+    }
+
+    return [];
   };
 
   // Selects suitable icons for common amenities.
@@ -107,25 +101,96 @@ const getImageURL = (image) => {
     return CheckCircle;
   };
 
-  // Booking form validation.
-  const handleBooking = () => {
+  // Check whether the selected dates are available for this room.
+  const checkRoomAvailability = async () => {
+    const { checkIn, checkOut } = bookingData;
+
     if (!checkIn || !checkOut) {
       toast.error("Please select both check-in and check-out dates.");
-      return;
+      return false;
     }
 
     if (new Date(checkOut) <= new Date(checkIn)) {
       toast.error("Check-out date must be after check-in date.");
+      return false;
+    }
+
+    if (
+      !Number.isInteger(Number(bookingData.person)) ||
+      Number(bookingData.person) < 1
+    ) {
+      toast.error("Please provide a valid number of guests.");
+      return false;
+    }
+
+    try {
+      setIsCheckingAvailability(true);
+
+      const { data } = await axios.post("/api/bookings/check-availability", {
+        room: room._id,
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+      });
+
+      if (data.success && data.isAvailable) {
+        setIsAvailable(true);
+        toast.success("Room is available. You can book now.");
+        return true;
+      }
+
+      setIsAvailable(false);
+      toast.error(
+        data.message || "This room is not available for the selected dates.",
+      );
+      return false;
+    } catch (error) {
+      setIsAvailable(false);
+      console.error("Availability check error:", error);
+      toast.error(
+        error.response?.data?.message ||
+          "Unable to check room availability. Please try again.",
+      );
+      return false;
+    } finally {
+      setIsCheckingAvailability(false);
+    }
+  };
+
+  // First submit checks availability; the next submit creates the booking.
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+
+    if (!isAvailable) {
+      await checkRoomAvailability();
       return;
     }
 
-    if (Number(person) < 1) {
-      toast.error("Please select at least one guest.");
-      return;
-    }
+    try {
+      setIsCheckingAvailability(true);
 
-    // Booking backend integration is not connected here yet.
-    toast.error("Booking functionality is not connected yet.");
+      const { data } = await axios.post("/api/bookings/book", {
+        room: room._id,
+        checkInDate: bookingData.checkIn,
+        checkOutDate: bookingData.checkOut,
+        persons: Number(bookingData.person),
+        paymentMethod: "Pay At Hotel",
+      });
+
+      if (data.success) {
+        toast.success(data.message || "Room booked successfully.");
+        navigate("/my-bookings");
+        window.scrollTo(0, 0);
+      } else {
+        toast.error(data.message || "Unable to complete your booking.");
+      }
+    } catch (error) {
+      console.error("Booking request error:", error);
+      toast.error(
+        error.response?.data?.message || "Booking failed. Please try again.",
+      );
+    } finally {
+      setIsCheckingAvailability(false);
+    }
   };
 
   // Loading state.
@@ -267,7 +332,9 @@ const getImageURL = (image) => {
                 </div>
 
                 <span className="text-sm text-gray-500 font-medium">
-                  {images.length > 0? `${selectedImage + 1} / ${images.length}` : "0 Images"}
+                  {images.length > 0
+                    ? `${selectedImage + 1} / ${images.length}`
+                    : "0 Images"}
                 </span>
               </div>
 
@@ -503,7 +570,7 @@ const getImageURL = (image) => {
               </div>
 
               {/* Booking Form */}
-              <div className="p-6 space-y-5">
+              <form onSubmit={onSubmitHandler} className="p-6 space-y-5">
                 {/* Check-in */}
                 <div>
                   <label
@@ -516,10 +583,11 @@ const getImageURL = (image) => {
 
                   <input
                     id="checkIn"
+                    name="checkIn"
                     type="date"
                     min={new Date().toISOString().split("T")[0]}
-                    value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    value={bookingData.checkIn}
+                    onChange={onChangeHandler}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
@@ -536,10 +604,14 @@ const getImageURL = (image) => {
 
                   <input
                     id="checkOut"
+                    name="checkOut"
                     type="date"
-                    min={checkIn || new Date().toISOString().split("T")[0]}
-                    value={checkOut}
-                    onChange={(e) => setCheckOut(e.target.value)}
+                    min={
+                      bookingData.checkIn ||
+                      new Date().toISOString().split("T")[0]
+                    }
+                    value={bookingData.checkOut}
+                    onChange={onChangeHandler}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
@@ -556,15 +628,17 @@ const getImageURL = (image) => {
 
                   <input
                     id="person"
+                    name="person"
                     type="number"
                     min="1"
-                    value={person}
-                    onChange={(e) => setPerson(e.target.value)}
+                    step="1"
+                    value={bookingData.person}
+                    onChange={onChangeHandler}
                     className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
 
-                {/* Price Summary */}
+                {/* Price and payment summary */}
                 <div className="border-t border-gray-100 pt-5">
                   <div className="flex justify-between items-center">
                     <span className="text-gray-500 text-sm">
@@ -575,29 +649,45 @@ const getImageURL = (image) => {
                       ₹{room.pricePerNight}
                     </span>
                   </div>
+
+                  <div className="flex justify-between items-center mt-3">
+                    <span className="text-gray-500 text-sm">
+                      Payment method
+                    </span>
+
+                    <span className="font-semibold text-gray-900 text-sm">
+                      Pay At Hotel
+                    </span>
+                  </div>
                 </div>
 
-                {/* Booking Button */}
+                {/* Check availability first, then submit the booking. */}
                 <button
-                  type="button"
-                  onClick={handleBooking}
-                  disabled={!room.isAvailable}
+                  type="submit"
+                  disabled={
+                    room.isAvailable === false || isCheckingAvailability
+                  }
                   className={`w-full py-4 rounded-xl font-bold text-white transition-all duration-300 ${
-                    room.isAvailable
+                    room.isAvailable !== false && !isCheckingAvailability
                       ? "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/20 hover:-translate-y-0.5"
                       : "bg-gray-300 cursor-not-allowed"
                   }`}
                 >
-                  {room.isAvailable
-                    ? "Check Availability"
-                    : "Currently Unavailable"}
+                  {isCheckingAvailability
+                    ? "Checking Availability..."
+                    : room.isAvailable === false
+                      ? "Currently Unavailable"
+                      : isAvailable
+                        ? "Book Now"
+                        : "Check Availability"}
                 </button>
 
                 <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
                   <ShieldCheck size={15} className="text-emerald-500" />
-                  Your booking details are not submitted yet.
+                  Your booking will be submitted after availability is
+                  confirmed.
                 </div>
-              </div>
+              </form>
             </div>
           </div>
         </div>

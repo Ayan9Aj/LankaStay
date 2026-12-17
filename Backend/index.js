@@ -10,6 +10,7 @@ import { connectDB } from "./config/connectDB.js";
 import userRouter from "./routes/user.routes.js";
 import hotelRouter from "./routes/hotel.routes.js";
 import roomRouter from "./routes/room.routes.js";
+import bookingRouter from "./routes/booking.routes.js";
 
 // Load environment variables
 dotenv.config();
@@ -44,6 +45,8 @@ app.get("/", (req, res) => {
 app.use("/api/user", userRouter);
 app.use("/api/hotel", hotelRouter);
 app.use("/api/room", roomRouter);
+app.use("/api/bookings", bookingRouter);
+
 
 // Start server
 const PORT = process.env.PORT || 4000;

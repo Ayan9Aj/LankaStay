@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { bookingData } from "../assets/assets.js";
+
+import { useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import {
   MapPin,
@@ -9,20 +9,58 @@ import {
   CheckCircle,
   Clock,
   XCircle,
-  Trash2,
+  // Trash2, // Keep for future delete functionality
 } from "lucide-react";
+import { AppContext } from "../context/AppContext.jsx";
 
 const MyBookings = () => {
-  // Store bookings in state so deleting an item updates the UI immediately
-  const [bookings, setBookings] = useState(bookingData);
+  const { axios } = useContext(AppContext);
 
-  // Remove a booking from the list by its ID
-  const handleDeleteBooking = (id) => {
-    setBookings((prevBookings) =>
-      prevBookings.filter((booking) => booking._id !== id)
-    );
-    toast.success("Booking deleted successfully");
+  // Store all bookings fetched from the backend
+  const [bookings, setBookings] = useState([]);
+
+  // Use the configured backend URL for room images
+  const backendUrl = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+
+  // Fetch bookings belonging to the logged-in user
+  const fetchMyBookings = async () => {
+    try {
+      const { data } = await axios.get("/api/bookings/user");
+
+      if (data.success) {
+        setBookings(data.bookings);
+      } else {
+        toast.error(data.message || "Unable to fetch bookings");
+      }
+    } catch (error) {
+      console.error("Error fetching bookings:", error);
+      toast.error(
+        error.response?.data?.message || "Failed to fetch your bookings"
+      );
+    }
   };
+
+  useEffect(() => {
+    fetchMyBookings();
+  }, []);
+
+  // Future implementation: Delete a booking using a backend API
+  // const handleDeleteBooking = async (id) => {
+  //   try {
+  //     const { data } = await axios.delete(`/api/bookings/${id}`);
+  //
+  //     if (data.success) {
+  //       setBookings((prevBookings) =>
+  //         prevBookings.filter((booking) => booking._id !== id)
+  //       );
+  //       toast.success("Booking deleted successfully");
+  //     } else {
+  //       toast.error(data.message);
+  //     }
+  //   } catch (error) {
+  //     toast.error(error.response?.data?.message || "Failed to delete booking");
+  //   }
+  // };
 
   // Return background badge color based on booking status
   const getStatusColor = (status) => {
@@ -71,9 +109,12 @@ const MyBookings = () => {
       <div className="max-w-7xl mx-auto px-4">
         {/* Page Header */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">My Bookings</h1>
+          <h1 className="text-4xl font-bold text-gray-800 mb-4">
+            My Bookings
+          </h1>
           <p className="text-gray-600 text-lg">
-            Here are your hotel bookings. You can view details and manage your reservation.
+            Here are your hotel bookings. You can view details and manage your
+            reservation.
           </p>
         </div>
 
@@ -83,8 +124,8 @@ const MyBookings = () => {
             <div className="col-span-4">Hotel & Room</div>
             <div className="col-span-3">Dates</div>
             <div className="col-span-2">Payment</div>
-            <div className="col-span-2">Status</div>
-            <div className="col-span-1">Actions</div>
+            <div className="col-span-3">Status</div>
+            {/* Actions column will be restored when delete functionality is implemented */}
           </div>
 
           <div className="divide-y divide-gray-100">
@@ -106,26 +147,36 @@ const MyBookings = () => {
                       <div className="col-span-1 md:col-span-4">
                         <div className="flex gap-4">
                           <img
-                            src={booking.room?.images?.[0] || booking.room?.image?.[0]}
-                            alt={booking.room?.roomType}
+                            src={
+                              booking.room?.images?.[0]
+                                ? `${backendUrl}/images/${booking.room.images[0]}`
+                                : "/placeholder.png"
+                            }
+                            alt={booking.room?.roomType || "Hotel room"}
                             className="w-20 h-16 md:w-24 md:h-20 rounded-lg object-cover flex-shrink-0"
                           />
+
                           <div className="flex-1 min-w-0">
                             <h3 className="font-semibold text-gray-800 text-lg mb-1">
-                              {booking.hotel?.name}
+                              {booking.hotel?.hotelName || "Hotel"}
                             </h3>
+
                             <p className="text-blue-600 font-medium mb-1">
                               {booking.room?.roomType}
                             </p>
+
                             <div className="flex items-center gap-1 text-gray-500 text-sm mb-1">
                               <MapPin className="w-3 h-3" />
-                              <span className="truncate">{booking.hotel?.address}</span>
+                              <span className="truncate">
+                                {booking.hotel?.hotelAddress}
+                              </span>
                             </div>
+
                             <div className="flex items-center gap-1 text-gray-500 text-sm">
                               <Users className="w-3 h-3" />
                               <span>
-                                {booking.guest} Guest
-                                {booking.guest > 1 ? "s" : ""}
+                                {booking.persons} Guest
+                                {booking.persons > 1 ? "s" : ""}
                               </span>
                             </div>
                           </div>
@@ -140,30 +191,29 @@ const MyBookings = () => {
                             <div>
                               <p className="text-sm text-gray-500">Check-in</p>
                               <p className="font-medium text-gray-800">
-                                {new Date(booking.checkInDate).toLocaleDateString(
-                                  "en-US",
-                                  {
-                                    weekday: "short",
-                                    month: "short",
-                                    day: "numeric",
-                                  }
-                                )}
+                                {new Date(
+                                  booking.checkInDate
+                                ).toLocaleDateString("en-US", {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                })}
                               </p>
                             </div>
                           </div>
+
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-gray-400" />
                             <div>
                               <p className="text-sm text-gray-500">Check-out</p>
                               <p className="font-medium text-gray-800">
-                                {new Date(booking.checkOutDate).toLocaleDateString(
-                                  "en-US",
-                                  {
-                                    weekday: "short",
-                                    month: "short",
-                                    day: "numeric",
-                                  }
-                                )}
+                                {new Date(
+                                  booking.checkOutDate
+                                ).toLocaleDateString("en-US", {
+                                  weekday: "short",
+                                  month: "short",
+                                  day: "numeric",
+                                })}
                               </p>
                             </div>
                           </div>
@@ -179,9 +229,11 @@ const MyBookings = () => {
                               {booking.paymentMethod}
                             </span>
                           </div>
+
                           <p className="font-bold text-lg text-gray-800">
-                            ${booking.totalPrice}
+                            ₹{booking.totalPrice}
                           </p>
+
                           <div
                             className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${
                               booking.isPaid
@@ -189,24 +241,26 @@ const MyBookings = () => {
                                 : "bg-red-100 text-red-700"
                             }`}
                           >
-                            {booking.isPaid ? "Paid" : "Unpaid"}
+                            <p>{booking.isPaid ? "Paid" : "Pay Now"}</p>
                           </div>
                         </div>
                       </div>
 
                       {/* Booking Status */}
-                      <div className="col-span-1 md:col-span-2">
+                      <div className="col-span-1 md:col-span-3">
                         <div className="flex items-center gap-2">
                           <div
                             className={`w-3 h-3 rounded-full ${getStatusColor(
                               booking.status
                             )}`}
                           ></div>
+
                           <StatusIcon
                             className={`w-4 h-4 ${getStatusTextColor(
                               booking.status
                             )}`}
                           />
+
                           <span
                             className={`font-medium capitalize ${getStatusTextColor(
                               booking.status
@@ -217,18 +271,18 @@ const MyBookings = () => {
                         </div>
                       </div>
 
-                      {/* Delete Booking Action Button */}
-                      <div className="col-span-1 md:col-span-1">
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => handleDeleteBooking(booking._id)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                            title="Delete Booking"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
+                      {/* Delete Booking Action
+                          Restore this section after implementing the backend delete API. */}
+
+                      {/* <div className="col-span-1 md:col-span-1">
+                        <button
+                          onClick={() => handleDeleteBooking(booking._id)}
+                          className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                          title="Delete Booking"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div> */}
                     </div>
                   </div>
                 );
