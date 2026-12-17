@@ -63,10 +63,11 @@ export const login = async (req, res) => {
         }
 
         const user = await User.findOne({ email });
+        console.log("user", user);
 
         if (!user) {
             return res.json({
-                message: "User not found",
+                message: "User/Owner not found",
                 success: false
             });
         }
@@ -128,6 +129,7 @@ export const logout = async (req, res) => {
         });
 
     } catch (error) {
+        console.error("Logout error:", error);
 
         return res.json({
             message: "Internal server error",
@@ -136,31 +138,31 @@ export const logout = async (req, res) => {
     }
 };
 
-// // Is-auth function
-// export const isAuth = async (req, res) => {
-//     try {
-//         const { id } = req.user;
+// Is-auth function
+export const isAuth = async (req, res) => {
+    try {
+        const { id } = req.user;
 
-//         const existingUser = await User.findById(id).select("-password");
+        const user = await User.findById(id).select("-password");
 
-//         if (!existingUser) {
-//             return res.status(404).json({
-//                 success: false,
-//                 message: "User not found"
-//             });
-//         }
+        if (!user) {
+            return res.json({
+                success: false,
+                message: "User not found"
+            });
+        }
 
-//         return res.status(200).json({
-//             success: true,
-//             user: existingUser
-//         });
+        return res.json({
+            success: true,
+            user
+        });
 
-//     } catch (error) {
-//         console.error("Authentication check error:", error);
+    } catch (error) {
+        console.error("Is-auth error:", error);
 
-//         return res.status(500).json({
-//             success: false,
-//             message: "Internal server error"
-//         });
-//     }
-// };
+        return res.json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};

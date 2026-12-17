@@ -1,4 +1,4 @@
-// Importing icons, React hooks, AppContext, toast notifications, static assets, and React Router utilities
+
 import { Warehouse, CalendarArrowDown } from "lucide-react";
 import { useContext } from "react";
 import { AppContext } from "../../context/AppContext";
@@ -27,31 +27,55 @@ const OwnerLayout = () => {
     </svg>
   );
 
-  // Access setOwner from AppContext to handle owner logout state
-  const { setOwner } = useContext(AppContext);
-  // Get current route path to highlight the active sidebar link
+  // Access shared context values
+  const { navigate, owner, setOwner, axios } = useContext(AppContext);
+
+  // Get current route path
   const location = useLocation();
 
-  // Sidebar navigation links configuration (name, route path, and icon)
+  // Sidebar navigation links
   const sidebarLinks = [
     { name: "Dashboard", path: "/owner", icon: dashboardicon },
-    { name: "Rooms", path: "/owner/rooms", icon: <Warehouse className="w-6 h-6" /> },
-    { name: "Bookings", path: "/owner/bookings", icon: <CalendarArrowDown className="w-6 h-6" /> },
+    {
+      name: "Rooms",
+      path: "/owner/rooms",
+      icon: <Warehouse className="w-6 h-6" />,
+    },
+    {
+      name: "Bookings",
+      path: "/owner/bookings",
+      icon: <CalendarArrowDown className="w-6 h-6" />,
+    },
   ];
 
-  // Logs out the owner by resetting owner state and displaying a confirmation toast
+  // Handles owner logout
   const logout = async () => {
-    setOwner(false);
-    toast.success("Logout successfully");
+    try {
+      const { data } = await axios.get("/api/user/logout");
+
+      if (data.success) {
+        setOwner(null);
+        toast.success(data.message);
+        navigate("/");
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Logout failed. Please try again."
+      );
+      console.error("Logout error:", error);
+    }
   };
 
   return (
     <>
-      {/* Top Navigation Bar: Displays brand logo, owner greeting, and logout button */}
+      {/* Top Navigation Bar */}
       <div className="flex items-center justify-between px-4 md:px-8 border-b border-gray-300 py-3 bg-white transition-all duration-300">
         <Link to="/owner">
           <img className="h-9" src={assets.logo} alt="Logo" />
         </Link>
+
         <div className="flex items-center gap-5 text-gray-500">
           <p>Hi! Owner</p>
           <button
@@ -63,13 +87,13 @@ const OwnerLayout = () => {
         </div>
       </div>
 
-      {/* Main Dashboard Layout: Left sidebar menu and right dynamic content area */}
+      {/* Main Dashboard Layout */}
       <div className="flex">
-        {/* Sidebar Navigation: Collapses to icons on mobile and shows labels on medium+ screens */}
+        {/* Sidebar */}
         <div className="md:w-64 w-16 border-r min-h-[calc(100vh-65px)] text-base border-gray-300 pt-4 flex flex-col transition-all duration-300">
           {sidebarLinks.map((item, index) => {
-            // Check if the current URL matches the link path for active styling
             const isActive = location.pathname === item.path;
+
             return (
               <Link
                 to={item.path}
@@ -88,7 +112,7 @@ const OwnerLayout = () => {
           })}
         </div>
 
-        {/* Dynamic Content Area: Renders the active child route component (AllHotels, AllRooms, Bookings, etc.) */}
+        {/* Dynamic Content Area */}
         <div className="flex-1 p-4 md:p-8">
           <Outlet />
         </div>

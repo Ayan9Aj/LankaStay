@@ -1,51 +1,53 @@
 
-// import mongoose from "mongoose";
+import mongoose from "mongoose";
 
-// const roomSchema = new mongoose.Schema(
-//     {
-//         hotel: {
-//             type: mongoose.Schema.Types.ObjectId,
-//             ref: "Hotel",
-//             required: true,
-//         },
+const roomSchema = new mongoose.Schema(
+    {
+        hotel: {
+            type: mongoose.Schema.Types.ObjectId, // Reference to the Hotel model
+            ref: "Hotel",
+            required: true,
+        },
 
-//         roomType: {
-//             type: String,
-//             required: true,
-//             trim: true,
-//         },
+        rating: {
+            type: Number,
+            default: 0,
+        },
 
-//         pricePerNight: {
-//             type: Number,
-//             required: true,
-//             min: 0,
-//         },
+        roomType: {
+            type: String,
+            required: true,
+        },
 
-//         description: {
-//             type: String,
-//             required: true,
-//         },
+        pricePerNight: {
+            type: Number,
+            required: true,
+        },
 
-//         images: {
-//             type: [String],
-//             required: true,
-//         },
+        description: {
+            type: String,
+            required: true,
+        },
 
-//         amenities: {
-//             type: [String],
-//             default: [],
-//         },
+        images: {
+            type: [String],
+            required: true,
+        },
 
-//         isAvailable: {
-//             type: Boolean,
-//             default: true,
-//         },
-//     },
-//     {
-//         timestamps: true,
-//     }
-// );
+        amenities: {
+            type: [String],
+        },
 
-// const Room = mongoose.model("Room", roomSchema);
+        isAvailable: {
+            type: Boolean,
+            default: true,
+        },
+    },
+    {
+        timestamps: true,
+    }
+);
 
-// export default Room;
+const Room = mongoose.model("Room", roomSchema);
+
+export default Room;

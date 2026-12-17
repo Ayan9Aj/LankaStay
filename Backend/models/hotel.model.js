@@ -1,51 +1,50 @@
 
-// import mongoose from "mongoose";
+import mongoose from "mongoose";
+//hotel model for the hotel collection in the database
+const hotelSchema = new mongoose.Schema(
+    {
+        hotelName: {
+            type: String,
+            required: true
+        },
 
-// const hotelSchema = new mongoose.Schema(
-//     {
-//         hotelName: {
-//             type: String,
-//             required: true,
-//             trim: true,
-//         },
+        hotelAddress: {
+            type: String,
+            required: true,
+        },
 
-//         hotelAddress: {
-//             type: String,
-//             required: true,
-//             trim: true,
-//         },
+        rating: {
+            type: String,
+            required: true,
+        },
 
-//         rating: {
-//             type: String,
-//             required: true,
-//         },
+        price: {
+            type: String,
+            required: true,
+        },
 
-//         price: {
-//             type: String,
-//             required: true,
-//         },
+        amenities: {
+            type: String,
+            required: true,
+        },
 
-//         amenities: {
-//             type: String,
-//             required: true,
-//         },
+        image: {
+            type: String,
+            required: true,
+        },
 
-//         image: {
-//             type: String,
-//             required: true,
-//         },
+        owner: {
+            // this field is used to reference the user who created the hotel
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+        },
+    },
+    {
+        timestamps: true,
+    }
+);
 
-//         owner: {
-//             type: mongoose.Schema.Types.ObjectId,
-//             ref: "User",
-//             required: true,
-//         },
-//     },
-//     {
-//         timestamps: true,
-//     }
-// );
+const Hotel = mongoose.model("Hotel", hotelSchema);
 
-// const Hotel = mongoose.model("Hotel", hotelSchema);
-
-// export default Hotel;
+export default Hotel;

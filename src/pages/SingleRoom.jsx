@@ -1,5 +1,5 @@
-import React, { useContext, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useContext, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import { AppContext } from "../context/AppContext";
 import {
   MapPin,
@@ -8,7 +8,6 @@ import {
   Users,
   CheckCircle,
   XCircle,
-  Phone,
   User,
   Wifi,
   Car,
@@ -21,267 +20,583 @@ import {
   Eye,
   Building,
   TreePine,
+  BedDouble,
+  Sparkles,
+  ShieldCheck,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import toast from "react-hot-toast";
-
+ //single room page component that displays detailed information about a specific hotel room,
+ //  including images, amenities, and a booking form.
 const SingleRoom = () => {
-  const { roomData } = useContext(AppContext);
+  const { publicRoomData, publicRoomsLoading } = useContext(AppContext);
+  //publicRoomData contains the list of rooms fetched from the backend,
+  //  and publicRoomsLoading indicates whether the data is still being loaded.
   const { id } = useParams();
+  const navigate = useNavigate();
 
-  const room = roomData.find((r) => r._id == id);
   const [selectedImage, setSelectedImage] = useState(0);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [person, setPerson] = useState(1);
-  if (!room) {
-    return <div className="py-24 text-center">Loading...</div>;
-  }
-  const getAmenityIcon = (amenity) => {
-    const iconMap = {
-      "Ocean View": Eye,
-      "Mountain View": Mountain,
-      "City View": Building,
-      "Graden View": TreePine,
-      Balcony: Building,
-      "Mini Bar": Coffee,
-      "Room SErvice": Utensils,
-      "Free Wifi": Wifi,
-      "Premimum Wifi": Wifi,
-      "Work Desk": Building,
-      "Concierge Service": User,
-      "Breakfast Included": Coffee,
-      Parking: Car,
-      "Smart TV": Tv,
-      "Spa Access": Bath,
-      "Pool Access": Bath,
-      Kitchen: Utensils,
-      "Living Area": Building,
-      "Private Terrace": Building,
-      "Butler Service": User,
-      Jacuzzi: Bath,
-      "Panoramic View": Eye,
-    };
-    return iconMap[amenity] || CheckCircle;
+
+  // Find the selected room from public room data.
+  const room = publicRoomData.find((r) => r._id === id);
+
+  // Convert stored image filenames into backend image URLs.
+
+// Converts an image filename or path into a complete image URL.
+const getImageURL = (image) => {
+
+    // If no image value is provided, return an empty string.
+    if (!image) return "";
+
+    // If the image already has a complete URL (e.g. https://example.com/image.jpg),
+    // return it directly without modifying it.
+    if (image.startsWith("http")) return image;
+
+    // Gets the backend URL from the frontend .env file.
+    // replace(/\/$/, "") removes the trailing slash, if one exists.
+    const backendURL = import.meta.env.VITE_BACKEND_URL?.replace(/\/$/, "");
+
+    // If the image path starts with "/",
+    // attach it directly to the backend URL.
+    if (image.startsWith("/")) {
+      return `${backendURL}${image}`;
+    }
+
+    // Otherwise, assume the image is just a filename.
+    // Add the backend's /images/ folder before the filename.
+    return `${backendURL}/images/${image}`;
+};
+
+
+  // Supports both string and array amenities.
+  const normalizeAmenities = (amenities) => {
+    if (!amenities) return [];
+
+    if (Array.isArray(amenities)) {
+      return amenities.filter(Boolean);
+    }
+
+    return amenities
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
   };
+
+  // Selects suitable icons for common amenities.
+  const getAmenityIcon = (amenity) => {
+    const name = amenity.toLowerCase();
+
+    if (name.includes("wifi") || name.includes("internet")) return Wifi;
+    if (name.includes("parking")) return Car;
+    if (name.includes("breakfast") || name.includes("coffee")) return Coffee;
+    if (name.includes("tv")) return Tv;
+    if (name.includes("air") || name.includes("ac")) return Wind;
+    if (name.includes("bath") || name.includes("pool") || name.includes("spa"))
+      return Bath;
+    if (name.includes("kitchen") || name.includes("food")) return Utensils;
+    if (name.includes("mountain")) return Mountain;
+    if (name.includes("ocean") || name.includes("view")) return Eye;
+    if (name.includes("garden")) return TreePine;
+    if (name.includes("desk") || name.includes("balcony")) return Building;
+
+    return CheckCircle;
+  };
+
+  // Booking form validation.
   const handleBooking = () => {
     if (!checkIn || !checkOut) {
-      toast.error("please select both check-in and check-out dates ");
+      toast.error("Please select both check-in and check-out dates.");
       return;
     }
-    toast.success("booking request submitted");
+
+    if (new Date(checkOut) <= new Date(checkIn)) {
+      toast.error("Check-out date must be after check-in date.");
+      return;
+    }
+
+    if (Number(person) < 1) {
+      toast.error("Please select at least one guest.");
+      return;
+    }
+
+    // Booking backend integration is not connected here yet.
+    toast.error("Booking functionality is not connected yet.");
   };
 
+  // Loading state.
+  if (publicRoomsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mx-auto" />
+          <p className="mt-4 text-gray-500 font-medium">
+            Loading room details...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Room not found state.
+  if (!room) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white px-4">
+        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-gray-100 p-10 text-center">
+          <div className="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <BedDouble size={38} className="text-blue-600" />
+          </div>
+
+          <h2 className="text-2xl font-bold text-gray-900">Room Not Found</h2>
+
+          <p className="text-gray-500 mt-3 leading-relaxed">
+            Sorry, this room may have been removed or is currently unavailable.
+          </p>
+
+          <button
+            onClick={() => navigate("/rooms")}
+            className="mt-7 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all"
+          >
+            Explore Other Rooms
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const hotel = room.hotel || {};
+  const images = room.images || [];
+  const roomAmenities = normalizeAmenities(room.amenities);
+  const hotelAmenities = normalizeAmenities(hotel.amenities);
+
+  const currentImage = images[selectedImage];
+
+  const ownerName = typeof hotel.owner === "object" ? hotel.owner?.name : null;
+
   return (
-    <div className="py-24 min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* Header Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 ">
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
-            <div className="flex-1">
-              <h1 className="text-4xl font-bold text-gray-800 ">
-                {room.roomType}
-              </h1>
-              <div className="flex items-center gap-2 text-gray-600 mb-4">
-                <MapPin className="w-5 h-5 " />
-                <span>{room.hotel.address}</span>
+    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-blue-50/30">
+      {/* Page Content */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
+        {/* Back Navigation */}
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-2 text-gray-500 hover:text-blue-600 font-medium mb-7 transition-colors"
+        >
+          <ArrowLeft size={18} />
+          Back
+        </button>
+
+        {/* Room Header */}
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8 mb-8">
+          <div className="flex flex-col lg:flex-row justify-between gap-6">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-700 rounded-full text-xs font-bold uppercase tracking-wider mb-4">
+                <Sparkles size={14} />
+                Discover Your Stay
               </div>
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-1">
-                  <Star className="w-5 h-5 text-yellow-500 fill-current" />
-                  <span>{room.hotel.rating}</span>
-                </div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-gray-900">
+                {room.roomType}
+              </h1>
+
+              <div className="flex items-center gap-2 text-gray-500 mt-3">
+                <MapPin size={18} className="text-blue-600 shrink-0" />
+                <span>{hotel.hotelAddress || "Address unavailable"}</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 mt-5">
+                {hotel.rating && (
+                  <div className="flex items-center gap-1.5 px-3 py-2 bg-amber-50 text-amber-700 rounded-xl text-sm font-semibold">
+                    <Star size={16} className="fill-amber-400 text-amber-400" />
+                    {hotel.rating}
+                  </div>
+                )}
+
                 <div
-                  className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium ${room.isAvailable ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold ${
+                    room.isAvailable
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-red-50 text-red-700"
+                  }`}
                 >
                   {room.isAvailable ? (
                     <>
-                      <CheckCircle className="w-4 h-4" /> Availabel
+                      <CheckCircle size={16} />
+                      Available
                     </>
                   ) : (
                     <>
-                      <XCircle className="w-4 h-4" /> Not Availabel
+                      <XCircle size={16} />
+                      Not Available
                     </>
                   )}
                 </div>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-3xl font-bold text-green-600 mb-2">
-                ${room.pricePerNight} <span>/night</span>
-              </div>
-              <div className="flex items-center justify-end gap-2 text-gray-600">
-                <User className="w-4 h-4" />
-                <span>{room.hotel.ownerName}</span>
-              </div>
-              <div className="flex items-center justify-end gap-2 mt-1 text-gray-600">
-                <Phone className="w-4 h-4" />
-                <span>{room.hotel.contactNumber}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Image Gallery */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            Room Gallery
-          </h2>
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2">
-              <img
-                src={room.images[selectedImage]}
-                alt={`${room.roomType}-Image $ {selectedImage + 1 }`}
-                className="w-full h-96 object-cover rounded-xl"
-              />
-            </div>
-            <div className="grid grid-cols-2  lg:grid-cols-1 gap-4">
-              {room.images.map((image, index) => (
-                <img
-                  key={index}
-                  src={image}
-                  alt={`Thumbnail ${index + 1}`}
-                  className={`h-24 lg:h-20 object-cover rounded-lg cursor-pointer transition-all duration-200 ${
-                    selectedImage === index
-                      ? "ring-4 ring-blue-500 opacity-100"
-                      : "opacity-70 hover:opacity-100"
-                  }`}
-                  onClick={() => setSelectedImage(index)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-        {/* Rooms Details */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8">
-            <div className="bg-white rounded-2xl shadow-lg p-8 ">
-              <h2 className="text-2xl font-bold text-gray-800 mb-4">
-                About This Room
+
+            <div className="lg:text-right">
+              <p className="text-sm text-gray-400 font-medium">
+                Price per night
+              </p>
+
+              <h2 className="text-3xl font-bold text-blue-600 mt-1">
+                ₹{room.pricePerNight}
               </h2>
-              <p className="text-gray-600 leading-relaxed">
-                {room.description}
+            </div>
+          </div>
+        </div>
+
+        {/* Main Content and Sticky Booking Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          {/* Left Content */}
+          <div className="lg:col-span-2 space-y-8">
+            {/* Room Image Gallery */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-5 sm:p-7">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">
+                    Room Gallery
+                  </h2>
+                  <p className="text-sm text-gray-400 mt-1">
+                    Explore every corner of your room.
+                  </p>
+                </div>
+
+                <span className="text-sm text-gray-500 font-medium">
+                  {images.length > 0? `${selectedImage + 1} / ${images.length}` : "0 Images"}
+                </span>
+              </div>
+
+              {images.length > 0 ? (
+                <>
+                  <div className="relative group">
+                    <img
+                      src={getImageURL(currentImage)}
+                      alt={`${room.roomType} ${selectedImage + 1}`}
+                      className="w-full h-72 sm:h-[420px] object-cover rounded-2xl"
+                    />
+
+                    {images.length > 1 && (
+                      <>
+                        <button
+                          onClick={() =>
+                            setSelectedImage(
+                              (selectedImage - 1 + images.length) %
+                                images.length,
+                            )
+                          }
+                          className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition"
+                          aria-label="Previous image"
+                        >
+                          <ChevronLeft size={22} />
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setSelectedImage(
+                              (selectedImage + 1) % images.length,
+                            )
+                          }
+                          className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition"
+                          aria-label="Next image"
+                        >
+                          <ChevronRight size={22} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-3 mt-4">
+                    {images.map((image, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedImage(index)}
+                        className={`rounded-xl overflow-hidden border-2 transition-all ${
+                          selectedImage === index
+                            ? "border-blue-600 ring-2 ring-blue-100"
+                            : "border-transparent opacity-70 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={getImageURL(image)}
+                          alt={`Room thumbnail ${index + 1}`}
+                          className="w-full h-20 sm:h-24 object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="h-72 bg-slate-50 rounded-2xl flex flex-col items-center justify-center text-gray-400">
+                  <BedDouble size={48} />
+                  <p className="mt-3">No room images available</p>
+                </div>
+              )}
+            </div>
+
+            {/* About Room */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <BedDouble className="text-blue-600" size={22} />
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    About This Room
+                  </h2>
+                  <p className="text-xs text-gray-400">
+                    Everything you need to know
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-gray-600 leading-8">
+                {room.description || "No room description available."}
               </p>
             </div>
+
             {/* Room Amenities */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-11 h-11 rounded-xl bg-blue-50 flex items-center justify-center">
+                  <Sparkles className="text-blue-600" size={22} />
+                </div>
 
-            <div className="bg-white rounded-2xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">
-                Room Amenities
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {room.amenities?.map((amenity, index) => {
-                  const IconComponent = getAmenityIcon(amenity);
-                  return (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg "
-                    >
-                      <IconComponent className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-700 font-medium">
-                        {amenity}
-                      </span>
-                    </div>
-                  );
-                })}
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Room Amenities
+                  </h2>
+                  <p className="text-xs text-gray-400">
+                    Comforts included with this room
+                  </p>
+                </div>
               </div>
+
+              {roomAmenities.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {roomAmenities.map((amenity, index) => {
+                    const IconComponent = getAmenityIcon(amenity);
+
+                    return (
+                      <div
+                        key={index}
+                        className="flex items-center gap-3 p-4 bg-blue-50/70 hover:bg-blue-100/70 border border-blue-100/70 rounded-xl transition-colors"
+                      >
+                        <IconComponent
+                          size={20}
+                          className="text-blue-600 shrink-0"
+                        />
+                        <span className="text-sm font-medium text-gray-700">
+                          {amenity}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-gray-400 text-sm">
+                  No room amenities listed.
+                </p>
+              )}
             </div>
-            {/* Hotel  Amenities */}
 
-            <div className="bg-white rounded-2xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">
-                Hotel Amenities
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                {room.hotel.amenities?.map((amenity, index) => {
-                  const IconComponent = getAmenityIcon(amenity);
-                  return (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 p-3 bg-blue-50 rounded-lg "
-                    >
-                      <IconComponent className="w-5 h-5 text-blue-600" />
-                      <span className="text-gray-700 font-medium">
-                        {amenity}
-                      </span>
-                    </div>
-                  );
-                })}
+            {/* Hotel Amenities */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-11 h-11 rounded-xl bg-indigo-50 flex items-center justify-center">
+                  <Building className="text-indigo-600" size={22} />
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Hotel Amenities
+                  </h2>
+                  <p className="text-xs text-gray-400">
+                    Facilities available at the hotel
+                  </p>
+                </div>
               </div>
+
+              {hotelAmenities.length > 0 ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {hotelAmenities.map((amenity, index) => {
+                    const IconComponent = getAmenityIcon(amenity);
+
+                    return (
+                      <div
+                        key={index}
+                        className="flex items-center gap-3 p-4 bg-indigo-50/70 hover:bg-indigo-100/70 border border-indigo-100/70 rounded-xl transition-colors"
+                      >
+                        <IconComponent
+                          size={20}
+                          className="text-indigo-600 shrink-0"
+                        />
+                        <span className="text-sm font-medium text-gray-700">
+                          {amenity}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-gray-400 text-sm">
+                  No hotel amenities listed.
+                </p>
+              )}
+            </div>
+
+            {/* Hotel Information */}
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 sm:p-8">
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center">
+                  <ShieldCheck className="text-emerald-600" size={22} />
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Hotel Information
+                  </h2>
+                  <p className="text-xs text-gray-400">About the property</p>
+                </div>
+              </div>
+
+              <h3 className="text-lg font-semibold text-gray-800">
+                {hotel.hotelName || "Hotel"}
+              </h3>
+
+              <p className="flex items-start gap-2 text-gray-500 mt-3 text-sm">
+                <MapPin size={17} className="text-blue-600 shrink-0 mt-0.5" />
+                {hotel.hotelAddress || "Address unavailable"}
+              </p>
+
+              {ownerName && (
+                <p className="flex items-center gap-2 text-gray-500 mt-3 text-sm">
+                  <User size={17} className="text-blue-600" />
+                  Managed by {ownerName}
+                </p>
+              )}
             </div>
           </div>
-          {/* Booking Form */}
 
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-lg p-8 sticky top-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">
-                Book This Room
-              </h2>
-              <div className="space-y-4">
+          {/* Sticky Booking Panel */}
+          <div className="lg:sticky lg:top-24 self-start">
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-xl shadow-blue-900/5 overflow-hidden">
+              {/* Booking Card Header */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 text-white">
+                <p className="text-blue-100 text-sm font-medium">
+                  Your next stay starts here
+                </p>
+
+                <h2 className="text-2xl font-bold mt-1">Book This Room</h2>
+
+                <div className="flex items-center gap-2 mt-4">
+                  <span className="text-3xl font-bold">
+                    ₹{room.pricePerNight}
+                  </span>
+                  <span className="text-blue-100 text-sm">/ night</span>
+                </div>
+              </div>
+
+              {/* Booking Form */}
+              <div className="p-6 space-y-5">
+                {/* Check-in */}
                 <div>
                   <label
-                    htmlFor=""
-                    className="black text-sm font-medium text-gray-700 mb-2"
+                    htmlFor="checkIn"
+                    className="block text-sm font-semibold text-gray-700 mb-2"
                   >
-                    <Calendar className="w-4 h-4 inline mr-2 " />
-                    check-in-Date
+                    <Calendar size={16} className="inline mr-2 text-blue-600" />
+                    Check-in Date
                   </label>
+
                   <input
+                    id="checkIn"
                     type="date"
+                    min={new Date().toISOString().split("T")[0]}
                     value={checkIn}
                     onChange={(e) => setCheckIn(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus-ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
+
+                {/* Check-out */}
                 <div>
                   <label
-                    htmlFor=""
-                    className="black text-sm font-medium text-gray-700 mb-2"
+                    htmlFor="checkOut"
+                    className="block text-sm font-semibold text-gray-700 mb-2"
                   >
-                    <Calendar className="w-4 h-4 inline mr-2 " />
-                    check-out-Date
+                    <Calendar size={16} className="inline mr-2 text-blue-600" />
+                    Check-out Date
                   </label>
+
                   <input
+                    id="checkOut"
                     type="date"
+                    min={checkIn || new Date().toISOString().split("T")[0]}
                     value={checkOut}
                     onChange={(e) => setCheckOut(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus-ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
+
+                {/* Number of Guests */}
                 <div>
                   <label
-                    htmlFor=""
-                    className="black text-sm font-medium text-gray-700 mb-2"
+                    htmlFor="person"
+                    className="block text-sm font-semibold text-gray-700 mb-2"
                   >
-                    <User className="w-4 h-4 inline mr-2 " />
-                    Number Of Guests
+                    <Users size={16} className="inline mr-2 text-blue-600" />
+                    Number of Guests
                   </label>
+
                   <input
+                    id="person"
                     type="number"
+                    min="1"
                     value={person}
                     onChange={(e) => setPerson(e.target.value)}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus-ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
                   />
                 </div>
-                <div className="border-t pt-4 mt-6">
-                  <div className="flex justify-between items-center mb-4 ">
-                    <span className="text-gray-600"> Price per Night</span>
-                    <span className="text-xl font-bold">
-                      ${room.pricePerNight}
+
+                {/* Price Summary */}
+                <div className="border-t border-gray-100 pt-5">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-500 text-sm">
+                      Price per night
+                    </span>
+
+                    <span className="font-bold text-gray-900">
+                      ₹{room.pricePerNight}
                     </span>
                   </div>
                 </div>
+
+                {/* Booking Button */}
                 <button
-                  className={`w-full py-3 px-6 rounded-lg font-medium transition-all duration-200 ${
-                    room.isAvailable
-                      ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  }`}
-                  type="submit"
+                  type="button"
                   onClick={handleBooking}
                   disabled={!room.isAvailable}
+                  className={`w-full py-4 rounded-xl font-bold text-white transition-all duration-300 ${
+                    room.isAvailable
+                      ? "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-600/20 hover:-translate-y-0.5"
+                      : "bg-gray-300 cursor-not-allowed"
+                  }`}
                 >
-                  {room.isAvailable ? "Check Availability" : "Not Available"}
+                  {room.isAvailable
+                    ? "Check Availability"
+                    : "Currently Unavailable"}
                 </button>
+
+                <div className="flex items-center justify-center gap-2 text-xs text-gray-400">
+                  <ShieldCheck size={15} className="text-emerald-500" />
+                  Your booking details are not submitted yet.
+                </div>
               </div>
             </div>
           </div>

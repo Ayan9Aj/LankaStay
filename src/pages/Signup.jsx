@@ -26,6 +26,7 @@ const Signup = () => {
     try {
       // Sends signup data to the backend API. (API CALLING login and signup)
         const {data}= await axios.post("/api/user/signup", formData); 
+        console.log("data",data);
         if(data.success){
           navigate("/login");
           toast.success(data.message);
